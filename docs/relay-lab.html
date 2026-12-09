@@ -1,0 +1,1997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelayGraph | Ferry closure lab</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3e9;--sheet:#fffcf2;--ink:#172c32;--mute:#506267;--border:#d2d8cb;--water:#e4eeeb;--signal:#07554d;--signal-light:#d2e7dc;--route:#a6472c;font:16px system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}.wrap{width:min(1200px,calc(100% - 46px));margin-inline:auto}.topbar{background:#172c32;color:#eff7e9;border-bottom:3px solid #9cb8a7}.topbar .wrap{height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:780;letter-spacing:.01em}.brand-mark{display:inline-grid;place-items:center;width:31px;height:31px;border:1px solid #84a49b;border-radius:7px;margin-right:9px;color:#b9e0c2}.topbar small,.section-heading small{font:11px ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}.hero{padding:35px 0 24px;display:grid;grid-template-columns:1.4fr .7fr;align-items:end;gap:30px}.hero h1{font:500 clamp(2.7rem,6.8vw,5.8rem)/.86 Georgia,serif;letter-spacing:-.085em;margin:0}.hero p{margin:0;color:var(--mute);font-size:1rem;line-height:1.55}.panel{background:var(--sheet);border:1px solid var(--border);border-radius:14px;min-width:0}.controls{display:grid;grid-template-columns:minmax(150px,1fr) minmax(155px,1fr) minmax(104px,.55fr) auto;align-items:end;gap:10px;padding:13px 14px}.controls label{display:grid;gap:5px;font-size:.74rem;font-weight:740}.controls select,.controls button{height:39px;border:1px solid #bfcbbf;border-radius:7px;font:inherit;background:#f7f7ee;color:var(--ink);padding:0 9px;max-width:100%}.controls button{padding-inline:14px;color:var(--sheet);background:var(--signal);border-color:var(--signal);cursor:pointer;font-size:.88rem;font-weight:700}.controls button[aria-pressed=true]{background:#93492e;border-color:#93492e}select:focus-visible,button:focus-visible{outline:2px solid #16887b;outline-offset:3px}.lab{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:12px;margin-top:12px}.canvas-panel{overflow:hidden}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border)}.section-heading h2{margin:0;font-size:1rem}.section-heading small{color:var(--mute)}canvas{display:block;width:100%;height:auto;aspect-ratio:1.94;background:var(--water);cursor:crosshair}.legend{display:flex;flex-wrap:wrap;gap:8px 15px;padding:9px 13px;border-top:1px solid var(--border);color:var(--mute);font-size:.71rem}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.legend .predicted{background:#288b78}.legend .below{background:#8fa9a4}.legend .oracle{height:3px;border-radius:0;vertical-align:middle;background:var(--route)}.legend .wrong{background:white;border:2px solid var(--route)}.inspection .detail{padding:14px}.inspection .detail h3{font:500 1.8rem Georgia,serif;margin:0 0 8px;letter-spacing:-.04em}.inspection p{color:var(--mute);font-size:.83rem;line-height:1.45;margin:5px 0}.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}.signal-grid div{background:#f3f4e9;border:1px solid #dbe0d3;border-radius:8px;padding:8px}.signal-grid strong{font-size:1.15rem;display:block;font-variant-numeric:tabular-nums}.signal-grid span{font-size:.67rem;color:var(--mute);display:block}.route-text{padding-top:7px;overflow-wrap:anywhere}.benchmark{margin:13px 0 25px;overflow:hidden}.bench-scroll{overflow-x:auto}.benchmark table{border-collapse:collapse;width:100%;font-size:.79rem;font-variant-numeric:tabular-nums;text-align:right;min-width:610px}.benchmark td,.benchmark th{padding:9px 12px;border-bottom:1px solid #e2e6da}.benchmark td:first-child,.benchmark th:first-child{text-align:left}.benchmark tbody tr:last-child td{border-bottom:none}.benchmark td[data-active=true]{background:var(--signal-light);font-weight:700}.benchmark .note{color:var(--mute);font-size:.73rem;padding:0 12px 10px}.footer{color:var(--mute);font-size:.75rem;margin-bottom:19px}
+@media(max-width:800px){.hero{display:block}.hero p{margin-top:12px;max-width:32rem}.lab{grid-template-columns:minmax(0,1fr)}.inspection .detail{padding:12px}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:430px){.wrap{width:calc(100% - 24px)}.hero{padding-top:29px}.section-heading small{font-size:9px}.topbar small{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">↗</span>RelayGraph</div><small>Ferry closure lab</small></div></header>
+<main class="wrap">
+  <section class="hero"><h1>Where does the<br>route break?</h1><p>Close the crossing and compare a learned reachability map with the exact breadth-first search route. Change the propagation depth to see how far the destination signal travels.</p></section>
+  <section class="panel controls" aria-label="Map and model controls">
+    <label>Network<select id="regime"></select></label>
+    <label>Model<select id="method"></select></label>
+    <label>Inspect stop<select id="stop"></select></label>
+    <button id="crossing" type="button" aria-pressed="false">Close crossing</button>
+  </section>
+  <section class="lab" aria-label="Network and route inspection">
+    <article class="canvas-panel panel"><div class="section-heading"><h2>Ferry map</h2><small id="network-label"></small></div>
+      <canvas id="ferry-map" width="860" height="445" role="img" aria-label="Ferry stops, route predictions, and the exact selected route"></canvas>
+      <div class="legend"><span><i class="predicted"></i>Predicted reachable</span><span><i class="below"></i>Predicted cut off</span><span><i class="wrong"></i>Prediction error</span><span><i class="oracle"></i>Exact selected route</span></div>
+    </article>
+    <aside class="inspection panel"><div class="section-heading"><h2>Route inspection</h2></div><div class="detail" aria-live="polite">
+      <h3 id="active-stop"></h3><p id="bridge-info"></p>
+      <div class="signal-grid"><div><span>Model probability</span><strong id="active-prob"></strong></div><div><span>Exact route</span><strong id="active-hops"></strong></div></div>
+      <p id="active-route" class="route-text"></p>
+    </div></aside>
+  </section>
+  <section class="benchmark panel" aria-label="Benchmark scores"><div class="section-heading"><h2>Held-out benchmark</h2><small id="benchmark-label"></small></div>
+    <div class="bench-scroll"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Balanced accuracy</th><th scope="col">Recall 1–2 hops</th><th scope="col">Recall 3–8 hops</th><th scope="col">Recall 9+ hops</th><th scope="col">Closure fidelity</th></tr></thead>
+      <tbody id="metrics"></tbody></table></div>
+    <p class="note">Closure fidelity checks both predictions for stops disconnected by the crossing. A correct pair is reachable when open and cut off when closed.</p>
+  </section>
+  <footer class="footer" id="run-info"></footer>
+</main>
+<script type="application/json" id="report-data">{
+  "seed": 74,
+  "updates": 180,
+  "train_seconds": 10.22,
+  "parameters": {
+    "node": 61,
+    "end": 3041,
+    "trace": 3041
+  },
+  "histories": {
+    "node": [
+      {
+        "step": 1,
+        "loss": 0.69422
+      },
+      {
+        "step": 20,
+        "loss": 0.678946
+      },
+      {
+        "step": 40,
+        "loss": 0.667657
+      },
+      {
+        "step": 60,
+        "loss": 0.658668
+      },
+      {
+        "step": 80,
+        "loss": 0.655097
+      },
+      {
+        "step": 100,
+        "loss": 0.648899
+      },
+      {
+        "step": 120,
+        "loss": 0.652936
+      },
+      {
+        "step": 140,
+        "loss": 0.655119
+      },
+      {
+        "step": 160,
+        "loss": 0.658975
+      },
+      {
+        "step": 180,
+        "loss": 0.651481
+      }
+    ],
+    "end": [
+      {
+        "step": 1,
+        "loss": 0.694572
+      },
+      {
+        "step": 20,
+        "loss": 0.552985
+      },
+      {
+        "step": 40,
+        "loss": 0.41308
+      },
+      {
+        "step": 60,
+        "loss": 1.628159
+      },
+      {
+        "step": 80,
+        "loss": 0.536428
+      },
+      {
+        "step": 100,
+        "loss": 0.927453
+      },
+      {
+        "step": 120,
+        "loss": 0.300441
+      },
+      {
+        "step": 140,
+        "loss": 0.315892
+      },
+      {
+        "step": 160,
+        "loss": 0.321366
+      },
+      {
+        "step": 180,
+        "loss": 0.107316
+      }
+    ],
+    "trace": [
+      {
+        "step": 1,
+        "loss": 0.694601
+      },
+      {
+        "step": 20,
+        "loss": 0.413494
+      },
+      {
+        "step": 40,
+        "loss": 0.419188
+      },
+      {
+        "step": 60,
+        "loss": 0.303513
+      },
+      {
+        "step": 80,
+        "loss": 0.298688
+      },
+      {
+        "step": 100,
+        "loss": 1.31863
+      },
+      {
+        "step": 120,
+        "loss": 1.027861
+      },
+      {
+        "step": 140,
+        "loss": 0.052786
+      },
+      {
+        "step": 160,
+        "loss": 0.049933
+      },
+      {
+        "step": 180,
+        "loss": 0.014763
+      }
+    ]
+  },
+  "method_names": {
+    "node": "Node-only MLP",
+    "end8": "Final-only \u00b7 8 steps",
+    "trace2": "Trace-trained \u00b7 2 steps",
+    "trace8": "Trace-trained \u00b7 8 steps",
+    "trace16": "Trace-trained \u00b7 16 steps"
+  },
+  "regimes": {
+    "standard": {
+      "label": "Standard routes",
+      "graphs": 160,
+      "minimum_nodes": 10,
+      "maximum_nodes": 14,
+      "methods": {
+        "node": {
+          "balanced_accuracy": 0.5,
+          "brier": 0.265291,
+          "positive": {
+            "correct": 0,
+            "total": 1310
+          },
+          "negative": {
+            "correct": 468,
+            "total": 468
+          },
+          "hop_1_2": {
+            "correct": 0,
+            "total": 570
+          },
+          "hop_3_8": {
+            "correct": 0,
+            "total": 713
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 27
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 468
+          }
+        },
+        "end8": {
+          "balanced_accuracy": 0.987023,
+          "brier": 0.025844,
+          "positive": {
+            "correct": 1276,
+            "total": 1310
+          },
+          "negative": {
+            "correct": 468,
+            "total": 468
+          },
+          "hop_1_2": {
+            "correct": 570,
+            "total": 570
+          },
+          "hop_3_8": {
+            "correct": 706,
+            "total": 713
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 27
+          },
+          "closure_fidelity": {
+            "correct": 434,
+            "total": 468
+          }
+        },
+        "trace2": {
+          "balanced_accuracy": 0.717557,
+          "brier": 0.3788,
+          "positive": {
+            "correct": 570,
+            "total": 1310
+          },
+          "negative": {
+            "correct": 468,
+            "total": 468
+          },
+          "hop_1_2": {
+            "correct": 570,
+            "total": 570
+          },
+          "hop_3_8": {
+            "correct": 0,
+            "total": 713
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 27
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 468
+          }
+        },
+        "trace8": {
+          "balanced_accuracy": 0.989695,
+          "brier": 0.014996,
+          "positive": {
+            "correct": 1283,
+            "total": 1310
+          },
+          "negative": {
+            "correct": 468,
+            "total": 468
+          },
+          "hop_1_2": {
+            "correct": 570,
+            "total": 570
+          },
+          "hop_3_8": {
+            "correct": 713,
+            "total": 713
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 27
+          },
+          "closure_fidelity": {
+            "correct": 441,
+            "total": 468
+          }
+        },
+        "trace16": {
+          "balanced_accuracy": 1.0,
+          "brier": 3.8e-05,
+          "positive": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "negative": {
+            "correct": 468,
+            "total": 468
+          },
+          "hop_1_2": {
+            "correct": 570,
+            "total": 570
+          },
+          "hop_3_8": {
+            "correct": 713,
+            "total": 713
+          },
+          "hop_9_plus": {
+            "correct": 27,
+            "total": 27
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        }
+      }
+    },
+    "long": {
+      "label": "Long bottlenecks",
+      "graphs": 160,
+      "minimum_nodes": 22,
+      "maximum_nodes": 32,
+      "methods": {
+        "node": {
+          "balanced_accuracy": 0.5,
+          "brier": 0.26581,
+          "positive": {
+            "correct": 0,
+            "total": 3041
+          },
+          "negative": {
+            "correct": 1039,
+            "total": 1039
+          },
+          "hop_1_2": {
+            "correct": 0,
+            "total": 370
+          },
+          "hop_3_8": {
+            "correct": 0,
+            "total": 1143
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 1528
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        "end8": {
+          "balanced_accuracy": 0.745972,
+          "brier": 0.332585,
+          "positive": {
+            "correct": 1496,
+            "total": 3041
+          },
+          "negative": {
+            "correct": 1039,
+            "total": 1039
+          },
+          "hop_1_2": {
+            "correct": 370,
+            "total": 370
+          },
+          "hop_3_8": {
+            "correct": 1126,
+            "total": 1143
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 1528
+          },
+          "closure_fidelity": {
+            "correct": 7,
+            "total": 1039
+          }
+        },
+        "trace2": {
+          "balanced_accuracy": 0.560835,
+          "brier": 0.595361,
+          "positive": {
+            "correct": 370,
+            "total": 3041
+          },
+          "negative": {
+            "correct": 1039,
+            "total": 1039
+          },
+          "hop_1_2": {
+            "correct": 370,
+            "total": 370
+          },
+          "hop_3_8": {
+            "correct": 0,
+            "total": 1143
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 1528
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        "trace8": {
+          "balanced_accuracy": 0.748767,
+          "brier": 0.367547,
+          "positive": {
+            "correct": 1513,
+            "total": 3041
+          },
+          "negative": {
+            "correct": 1039,
+            "total": 1039
+          },
+          "hop_1_2": {
+            "correct": 370,
+            "total": 370
+          },
+          "hop_3_8": {
+            "correct": 1143,
+            "total": 1143
+          },
+          "hop_9_plus": {
+            "correct": 0,
+            "total": 1528
+          },
+          "closure_fidelity": {
+            "correct": 7,
+            "total": 1039
+          }
+        },
+        "trace16": {
+          "balanced_accuracy": 0.909734,
+          "brier": 0.132978,
+          "positive": {
+            "correct": 2492,
+            "total": 3041
+          },
+          "negative": {
+            "correct": 1039,
+            "total": 1039
+          },
+          "hop_1_2": {
+            "correct": 370,
+            "total": 370
+          },
+          "hop_3_8": {
+            "correct": 1143,
+            "total": 1143
+          },
+          "hop_9_plus": {
+            "correct": 979,
+            "total": 1528
+          },
+          "closure_fidelity": {
+            "correct": 490,
+            "total": 1039
+          }
+        }
+      }
+    }
+  },
+  "examples": {
+    "standard": [
+      {
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            1,
+            12
+          ],
+          [
+            1,
+            13
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            9,
+            12
+          ],
+          [
+            9,
+            13
+          ],
+          [
+            11,
+            12
+          ]
+        ],
+        "coordinates": [
+          [
+            0.125,
+            0.6855
+          ],
+          [
+            0.32,
+            0.7072
+          ],
+          [
+            0.06,
+            0.3921
+          ],
+          [
+            0.81,
+            0.7186
+          ],
+          [
+            0.55,
+            0.4478
+          ],
+          [
+            0.615,
+            0.6658
+          ],
+          [
+            0.94,
+            0.4266
+          ],
+          [
+            0.68,
+            0.2177
+          ],
+          [
+            0.875,
+            0.2335
+          ],
+          [
+            0.19,
+            0.2366
+          ],
+          [
+            0.745,
+            0.3859
+          ],
+          [
+            0.45,
+            0.4409
+          ],
+          [
+            0.385,
+            0.257
+          ],
+          [
+            0.255,
+            0.4396
+          ]
+        ],
+        "goal": 6,
+        "probe": 2,
+        "bridge": [
+          4,
+          11
+        ],
+        "bridge_open": true,
+        "distances": [
+          6,
+          6,
+          6,
+          2,
+          3,
+          2,
+          0,
+          2,
+          1,
+          5,
+          1,
+          4,
+          5,
+          6
+        ],
+        "toward_goal": [
+          9,
+          12,
+          9,
+          8,
+          3,
+          10,
+          -1,
+          10,
+          6,
+          11,
+          6,
+          4,
+          11,
+          9
+        ],
+        "probability": {
+          "node": [
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.99496,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966
+          ],
+          "end8": [
+            0.84955,
+            0.85835,
+            0.83942,
+            0.91831,
+            0.90588,
+            0.91599,
+            0.92178,
+            0.91781,
+            0.91757,
+            0.86814,
+            0.91664,
+            0.89176,
+            0.87416,
+            0.83674
+          ],
+          "trace2": [
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99328,
+            0.04681,
+            0.98306,
+            0.9951,
+            0.99182,
+            0.99312,
+            0.04681,
+            0.98212,
+            0.04681,
+            0.04681,
+            0.04681
+          ],
+          "trace8": [
+            0.99201,
+            0.992,
+            0.9916,
+            0.99424,
+            0.99326,
+            0.99459,
+            0.9953,
+            0.99446,
+            0.99431,
+            0.99292,
+            0.99506,
+            0.99387,
+            0.99281,
+            0.99157
+          ],
+          "trace16": [
+            0.9922,
+            0.99219,
+            0.9918,
+            0.99434,
+            0.9934,
+            0.99468,
+            0.99538,
+            0.99456,
+            0.99441,
+            0.99308,
+            0.99514,
+            0.99399,
+            0.99297,
+            0.99177
+          ]
+        }
+      },
+      {
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            1,
+            12
+          ],
+          [
+            1,
+            13
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            9,
+            12
+          ],
+          [
+            9,
+            13
+          ],
+          [
+            11,
+            12
+          ]
+        ],
+        "coordinates": [
+          [
+            0.125,
+            0.6855
+          ],
+          [
+            0.32,
+            0.7072
+          ],
+          [
+            0.06,
+            0.3921
+          ],
+          [
+            0.81,
+            0.7186
+          ],
+          [
+            0.55,
+            0.4478
+          ],
+          [
+            0.615,
+            0.6658
+          ],
+          [
+            0.94,
+            0.4266
+          ],
+          [
+            0.68,
+            0.2177
+          ],
+          [
+            0.875,
+            0.2335
+          ],
+          [
+            0.19,
+            0.2366
+          ],
+          [
+            0.745,
+            0.3859
+          ],
+          [
+            0.45,
+            0.4409
+          ],
+          [
+            0.385,
+            0.257
+          ],
+          [
+            0.255,
+            0.4396
+          ]
+        ],
+        "goal": 6,
+        "probe": 2,
+        "bridge": [
+          4,
+          11
+        ],
+        "bridge_open": false,
+        "distances": [
+          -1,
+          -1,
+          -1,
+          2,
+          3,
+          2,
+          0,
+          2,
+          1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        "toward_goal": [
+          -1,
+          -1,
+          -1,
+          8,
+          3,
+          10,
+          -1,
+          10,
+          6,
+          -1,
+          6,
+          -1,
+          -1,
+          -1
+        ],
+        "probability": {
+          "node": [
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.99496,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966
+          ],
+          "end8": [
+            0.07321,
+            0.07321,
+            0.07321,
+            0.9183,
+            0.90208,
+            0.91598,
+            0.92178,
+            0.91781,
+            0.91757,
+            0.07321,
+            0.91664,
+            0.07321,
+            0.07321,
+            0.07321
+          ],
+          "trace2": [
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99328,
+            0.04681,
+            0.98306,
+            0.9951,
+            0.99182,
+            0.99312,
+            0.04681,
+            0.98212,
+            0.04681,
+            0.04681,
+            0.04681
+          ],
+          "trace8": [
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99424,
+            0.99288,
+            0.99459,
+            0.9953,
+            0.99446,
+            0.99431,
+            0.00942,
+            0.99506,
+            0.00942,
+            0.00942,
+            0.00942
+          ],
+          "trace16": [
+            0.00546,
+            0.00546,
+            0.00546,
+            0.99434,
+            0.99303,
+            0.99468,
+            0.99538,
+            0.99456,
+            0.99441,
+            0.00546,
+            0.99514,
+            0.00546,
+            0.00546,
+            0.00546
+          ]
+        }
+      }
+    ],
+    "long": [
+      {
+        "edges": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            22
+          ],
+          [
+            1,
+            13
+          ],
+          [
+            1,
+            24
+          ],
+          [
+            1,
+            25
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            19
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            20
+          ],
+          [
+            4,
+            23
+          ],
+          [
+            4,
+            25
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            5,
+            21
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            6,
+            17
+          ],
+          [
+            7,
+            15
+          ],
+          [
+            7,
+            23
+          ],
+          [
+            8,
+            16
+          ],
+          [
+            8,
+            19
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            11,
+            22
+          ],
+          [
+            12,
+            15
+          ],
+          [
+            12,
+            16
+          ],
+          [
+            13,
+            24
+          ],
+          [
+            15,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            18,
+            23
+          ],
+          [
+            21,
+            24
+          ]
+        ],
+        "coordinates": [
+          [
+            0.125,
+            0.2237
+          ],
+          [
+            0.7125,
+            0.2359
+          ],
+          [
+            0.255,
+            0.4496
+          ],
+          [
+            0.0925,
+            0.7188
+          ],
+          [
+            0.6475,
+            0.3761
+          ],
+          [
+            0.8425,
+            0.4464
+          ],
+          [
+            0.9075,
+            0.2753
+          ],
+          [
+            0.45,
+            0.427
+          ],
+          [
+            0.32,
+            0.2409
+          ],
+          [
+            0.875,
+            0.6974
+          ],
+          [
+            0.06,
+            0.425
+          ],
+          [
+            0.19,
+            0.6669
+          ],
+          [
+            0.385,
+            0.6638
+          ],
+          [
+            0.745,
+            0.4294
+          ],
+          [
+            0.2225,
+            0.2535
+          ],
+          [
+            0.4175,
+            0.2038
+          ],
+          [
+            0.3525,
+            0.4182
+          ],
+          [
+            0.94,
+            0.3955
+          ],
+          [
+            0.5825,
+            0.6407
+          ],
+          [
+            0.2875,
+            0.6625
+          ],
+          [
+            0.615,
+            0.2799
+          ],
+          [
+            0.81,
+            0.2537
+          ],
+          [
+            0.1575,
+            0.4105
+          ],
+          [
+            0.55,
+            0.3767
+          ],
+          [
+            0.7775,
+            0.6485
+          ],
+          [
+            0.68,
+            0.6576
+          ]
+        ],
+        "goal": 17,
+        "probe": 10,
+        "bridge": [
+          7,
+          23
+        ],
+        "bridge_open": true,
+        "distances": [
+          17,
+          6,
+          13,
+          18,
+          8,
+          3,
+          1,
+          10,
+          13,
+          2,
+          19,
+          15,
+          12,
+          6,
+          14,
+          11,
+          13,
+          0,
+          10,
+          12,
+          9,
+          4,
+          16,
+          9,
+          5,
+          7
+        ],
+        "toward_goal": [
+          22,
+          24,
+          19,
+          0,
+          25,
+          9,
+          17,
+          23,
+          19,
+          6,
+          3,
+          14,
+          15,
+          24,
+          2,
+          7,
+          12,
+          -1,
+          20,
+          15,
+          4,
+          5,
+          11,
+          4,
+          21,
+          1
+        ],
+        "probability": {
+          "node": [
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.99496,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966
+          ],
+          "end8": [
+            0.07321,
+            0.85328,
+            0.07321,
+            0.07321,
+            0.53841,
+            0.90696,
+            0.91759,
+            0.07321,
+            0.07321,
+            0.9187,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.85653,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.92108,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.8921,
+            0.07321,
+            0.07321,
+            0.8745,
+            0.83482
+          ],
+          "trace2": [
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99312,
+            0.04681,
+            0.04681,
+            0.99302,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99512,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681
+          ],
+          "trace8": [
+            0.00942,
+            0.99209,
+            0.00942,
+            0.00942,
+            0.9787,
+            0.99372,
+            0.99431,
+            0.00942,
+            0.00942,
+            0.99452,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99187,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99527,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99313,
+            0.00942,
+            0.00942,
+            0.99346,
+            0.99165
+          ],
+          "trace16": [
+            0.00546,
+            0.99229,
+            0.99243,
+            0.00546,
+            0.99305,
+            0.99385,
+            0.99441,
+            0.9925,
+            0.99139,
+            0.99461,
+            0.00546,
+            0.99126,
+            0.99242,
+            0.99206,
+            0.9922,
+            0.99291,
+            0.99136,
+            0.99535,
+            0.99069,
+            0.99277,
+            0.99242,
+            0.99328,
+            0.98821,
+            0.99298,
+            0.9936,
+            0.99247
+          ]
+        }
+      },
+      {
+        "edges": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            22
+          ],
+          [
+            1,
+            13
+          ],
+          [
+            1,
+            24
+          ],
+          [
+            1,
+            25
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            19
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            20
+          ],
+          [
+            4,
+            23
+          ],
+          [
+            4,
+            25
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            5,
+            21
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            6,
+            17
+          ],
+          [
+            7,
+            15
+          ],
+          [
+            8,
+            16
+          ],
+          [
+            8,
+            19
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            11,
+            22
+          ],
+          [
+            12,
+            15
+          ],
+          [
+            12,
+            16
+          ],
+          [
+            13,
+            24
+          ],
+          [
+            15,
+            19
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            18,
+            23
+          ],
+          [
+            21,
+            24
+          ]
+        ],
+        "coordinates": [
+          [
+            0.125,
+            0.2237
+          ],
+          [
+            0.7125,
+            0.2359
+          ],
+          [
+            0.255,
+            0.4496
+          ],
+          [
+            0.0925,
+            0.7188
+          ],
+          [
+            0.6475,
+            0.3761
+          ],
+          [
+            0.8425,
+            0.4464
+          ],
+          [
+            0.9075,
+            0.2753
+          ],
+          [
+            0.45,
+            0.427
+          ],
+          [
+            0.32,
+            0.2409
+          ],
+          [
+            0.875,
+            0.6974
+          ],
+          [
+            0.06,
+            0.425
+          ],
+          [
+            0.19,
+            0.6669
+          ],
+          [
+            0.385,
+            0.6638
+          ],
+          [
+            0.745,
+            0.4294
+          ],
+          [
+            0.2225,
+            0.2535
+          ],
+          [
+            0.4175,
+            0.2038
+          ],
+          [
+            0.3525,
+            0.4182
+          ],
+          [
+            0.94,
+            0.3955
+          ],
+          [
+            0.5825,
+            0.6407
+          ],
+          [
+            0.2875,
+            0.6625
+          ],
+          [
+            0.615,
+            0.2799
+          ],
+          [
+            0.81,
+            0.2537
+          ],
+          [
+            0.1575,
+            0.4105
+          ],
+          [
+            0.55,
+            0.3767
+          ],
+          [
+            0.7775,
+            0.6485
+          ],
+          [
+            0.68,
+            0.6576
+          ]
+        ],
+        "goal": 17,
+        "probe": 10,
+        "bridge": [
+          7,
+          23
+        ],
+        "bridge_open": false,
+        "distances": [
+          -1,
+          6,
+          -1,
+          -1,
+          8,
+          3,
+          1,
+          -1,
+          -1,
+          2,
+          -1,
+          -1,
+          -1,
+          6,
+          -1,
+          -1,
+          -1,
+          0,
+          10,
+          -1,
+          9,
+          4,
+          -1,
+          9,
+          5,
+          7
+        ],
+        "toward_goal": [
+          -1,
+          24,
+          -1,
+          -1,
+          25,
+          9,
+          17,
+          -1,
+          -1,
+          6,
+          -1,
+          -1,
+          -1,
+          24,
+          -1,
+          -1,
+          -1,
+          -1,
+          20,
+          -1,
+          4,
+          5,
+          -1,
+          4,
+          21,
+          1
+        ],
+        "probability": {
+          "node": [
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.99496,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966,
+            0.46966
+          ],
+          "end8": [
+            0.07321,
+            0.85328,
+            0.07321,
+            0.07321,
+            0.53841,
+            0.90696,
+            0.91759,
+            0.07321,
+            0.07321,
+            0.9187,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.85653,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.92108,
+            0.07321,
+            0.07321,
+            0.07321,
+            0.8921,
+            0.07321,
+            0.07321,
+            0.8745,
+            0.83482
+          ],
+          "trace2": [
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99312,
+            0.04681,
+            0.04681,
+            0.99302,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.99512,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681,
+            0.04681
+          ],
+          "trace8": [
+            0.00942,
+            0.99209,
+            0.00942,
+            0.00942,
+            0.9787,
+            0.99372,
+            0.99431,
+            0.00942,
+            0.00942,
+            0.99452,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99187,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99527,
+            0.00942,
+            0.00942,
+            0.00942,
+            0.99313,
+            0.00942,
+            0.00942,
+            0.99346,
+            0.99165
+          ],
+          "trace16": [
+            0.00546,
+            0.99229,
+            0.00546,
+            0.00546,
+            0.99304,
+            0.99385,
+            0.99441,
+            0.00546,
+            0.00546,
+            0.99461,
+            0.00546,
+            0.00546,
+            0.00546,
+            0.99206,
+            0.00546,
+            0.00546,
+            0.00546,
+            0.99535,
+            0.99065,
+            0.00546,
+            0.99242,
+            0.99328,
+            0.00546,
+            0.99242,
+            0.9936,
+            0.99247
+          ]
+        }
+      }
+    ]
+  }
+}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("report-data").textContent);
+const el = (id) => document.getElementById(id);
+const canvas = el("ferry-map");
+const controls = {regime: el("regime"), method: el("method"), stop: el("stop"), crossing: el("crossing")};
+const palette = {water: "#e4eeeb", edge: "#8aa8a1", route: "#a6472c", yes: "#288b78", no: "#8fa9a4", ink: "#172c32", white: "#fbfff6"};
+let isClosed = false;
+let drawPositions = [];
+const stopLabel = (node, graph) => node === graph.goal ? "Destination" : `Stop ${String(node + 1).padStart(2, "0")}`;
+const percent = (value) => `${(value * 100).toFixed(1)}%`;
+const ratio = (value) => value.total ? `${value.correct}/${value.total}` : "—";
+const graphForView = () => data.examples[controls.regime.value][Number(isClosed)];
+const setOptions = (element, entries) => element.replaceChildren(...entries.map(([key, name]) => new Option(name, key)));
+
+function exactPath(graph, selected) {
+  if (graph.distances[selected] < 0) return [];
+  const path = [selected];
+  while (path.at(-1) !== graph.goal) path.push(graph.toward_goal[path.at(-1)]);
+  return path;
+}
+
+function showMap(graph, selected, path) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = palette.water;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#cfdfda";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  drawPositions = graph.coordinates.map(([x, y]) => [x * w, y * h + h * 0.05]);
+  const segment = (a, b, color, width) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(...drawPositions[a]);
+    ctx.lineTo(...drawPositions[b]);
+    ctx.stroke();
+  };
+  for (const [a, b] of graph.edges) segment(a, b, palette.edge, 1.5);
+  ctx.setLineDash([5, 4]);
+  segment(...graph.bridge, isClosed ? palette.route : palette.ink, 2);
+  ctx.setLineDash([]);
+  for (let i = 1; i < path.length; i++) segment(path[i - 1], path[i], palette.route, 2.5);
+  const scores = graph.probability[controls.method.value];
+  const scaleRadius = w > 620 ? 7 : 5;
+  drawPositions.forEach(([x, y], i) => {
+    const isGoal = i === graph.goal;
+    const pred = scores[i] > 0.5;
+    const match = pred === (graph.distances[i] >= 0);
+    ctx.beginPath();
+    ctx.arc(x, y, i === selected || isGoal ? scaleRadius + 3 : scaleRadius, 0, 2 * Math.PI);
+    ctx.fillStyle = isGoal ? palette.ink : pred ? palette.yes : palette.no;
+    ctx.fill();
+    ctx.lineWidth = i === selected || !match ? 2.3 : 1;
+    ctx.strokeStyle = i === selected ? palette.ink : match || isGoal ? palette.white : palette.route;
+    ctx.stroke();
+    if (isGoal || i === selected) {
+      ctx.fillStyle = palette.ink;
+      ctx.textAlign = isGoal ? "right" : "left";
+      ctx.font = "600 11px system-ui";
+      ctx.fillText(stopLabel(i, graph), isGoal ? Math.min(x, w - 9) : Math.min(x, w - 54), y - scaleRadius - 8);
+    }
+  });
+}
+
+function refreshStops() {
+  const graph = graphForView();
+  setOptions(controls.stop, graph.coordinates.map((_, index) => [index, stopLabel(index, graph)]));
+  controls.stop.value = graph.probe;
+}
+
+function update() {
+  const graph = graphForView();
+  const selected = Number(controls.stop.value);
+  const method = controls.method.value;
+  const regime = data.regimes[controls.regime.value];
+  const path = exactPath(graph, selected);
+  const label = stopLabel(selected, graph);
+  const probability = graph.probability[method][selected];
+  controls.crossing.textContent = isClosed ? "Open crossing" : "Close crossing";
+  controls.crossing.setAttribute("aria-pressed", isClosed);
+  el("network-label").textContent = `${graph.coordinates.length} stops · ${isClosed ? "crossing closed" : "crossing open"}`;
+  el("active-stop").textContent = label;
+  el("bridge-info").textContent = isClosed ? "One crossing removed from the input graph." : "The crossing joins the two ferry networks.";
+  el("active-prob").textContent = percent(probability);
+  const hops = graph.distances[selected];
+  el("active-hops").textContent = hops < 0 ? "Cut off" : `${hops} ${hops === 1 ? "hop" : "hops"}`;
+  el("active-route").textContent = path.length ? path.map((item) => stopLabel(item, graph)).join(" → ") : "No route to the destination.";
+  el("benchmark-label").textContent = `${regime.graphs} maps · ${regime.minimum_nodes}–${regime.maximum_nodes} stops`;
+  const rows = Object.entries(regime.methods).map(([key, record]) => {
+    const row = document.createElement("tr");
+    for (const text of [data.method_names[key], percent(record.balanced_accuracy), ratio(record.hop_1_2), ratio(record.hop_3_8), ratio(record.hop_9_plus), ratio(record.closure_fidelity)]) {
+      const cell = row.insertCell();
+      cell.textContent = text;
+      cell.dataset.active = key === method;
+    }
+    return row;
+  });
+  el("metrics").replaceChildren(...rows);
+  showMap(graph, selected, path);
+}
+
+setOptions(controls.regime, Object.entries(data.regimes).map(([id, record]) => [id, record.label]));
+setOptions(controls.method, Object.entries(data.method_names));
+controls.regime.value = "long";
+controls.method.value = "trace8";
+refreshStops();
+controls.regime.addEventListener("change", () => { refreshStops(); update(); });
+controls.method.addEventListener("change", update);
+controls.stop.addEventListener("change", update);
+controls.crossing.addEventListener("click", () => { isClosed = !isClosed; update(); });
+canvas.addEventListener("click", (event) => {
+  const box = canvas.getBoundingClientRect();
+  let nearest = -1, radius = 20;
+  drawPositions.forEach(([x, y], i) => {
+    const distance = Math.hypot(event.clientX - box.left - x, event.clientY - box.top - y);
+    if (distance < radius) { radius = distance; nearest = i; }
+  });
+  if (nearest >= 0) { controls.stop.value = nearest; update(); }
+});
+new ResizeObserver(() => showMap(graphForView(), Number(controls.stop.value), exactPath(graphForView(), Number(controls.stop.value)))).observe(canvas.parentElement);
+el("run-info").textContent = `Seed ${data.seed} · ${data.updates} optimizer updates per model · synthetic graphs`;
+update();
+</script>
+</body>
+</html>

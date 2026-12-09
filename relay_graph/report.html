@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelayGraph | Ferry closure lab</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3e9;--sheet:#fffcf2;--ink:#172c32;--mute:#506267;--border:#d2d8cb;--water:#e4eeeb;--signal:#07554d;--signal-light:#d2e7dc;--route:#a6472c;font:16px system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}.wrap{width:min(1200px,calc(100% - 46px));margin-inline:auto}.topbar{background:#172c32;color:#eff7e9;border-bottom:3px solid #9cb8a7}.topbar .wrap{height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:780;letter-spacing:.01em}.brand-mark{display:inline-grid;place-items:center;width:31px;height:31px;border:1px solid #84a49b;border-radius:7px;margin-right:9px;color:#b9e0c2}.topbar small,.section-heading small{font:11px ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}.hero{padding:35px 0 24px;display:grid;grid-template-columns:1.4fr .7fr;align-items:end;gap:30px}.hero h1{font:500 clamp(2.7rem,6.8vw,5.8rem)/.86 Georgia,serif;letter-spacing:-.085em;margin:0}.hero p{margin:0;color:var(--mute);font-size:1rem;line-height:1.55}.panel{background:var(--sheet);border:1px solid var(--border);border-radius:14px;min-width:0}.controls{display:grid;grid-template-columns:minmax(150px,1fr) minmax(155px,1fr) minmax(104px,.55fr) auto;align-items:end;gap:10px;padding:13px 14px}.controls label{display:grid;gap:5px;font-size:.74rem;font-weight:740}.controls select,.controls button{height:39px;border:1px solid #bfcbbf;border-radius:7px;font:inherit;background:#f7f7ee;color:var(--ink);padding:0 9px;max-width:100%}.controls button{padding-inline:14px;color:var(--sheet);background:var(--signal);border-color:var(--signal);cursor:pointer;font-size:.88rem;font-weight:700}.controls button[aria-pressed=true]{background:#93492e;border-color:#93492e}select:focus-visible,button:focus-visible{outline:2px solid #16887b;outline-offset:3px}.lab{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:12px;margin-top:12px}.canvas-panel{overflow:hidden}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border)}.section-heading h2{margin:0;font-size:1rem}.section-heading small{color:var(--mute)}canvas{display:block;width:100%;height:auto;aspect-ratio:1.94;background:var(--water);cursor:crosshair}.legend{display:flex;flex-wrap:wrap;gap:8px 15px;padding:9px 13px;border-top:1px solid var(--border);color:var(--mute);font-size:.71rem}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.legend .predicted{background:#288b78}.legend .below{background:#8fa9a4}.legend .oracle{height:3px;border-radius:0;vertical-align:middle;background:var(--route)}.legend .wrong{background:white;border:2px solid var(--route)}.inspection .detail{padding:14px}.inspection .detail h3{font:500 1.8rem Georgia,serif;margin:0 0 8px;letter-spacing:-.04em}.inspection p{color:var(--mute);font-size:.83rem;line-height:1.45;margin:5px 0}.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}.signal-grid div{background:#f3f4e9;border:1px solid #dbe0d3;border-radius:8px;padding:8px}.signal-grid strong{font-size:1.15rem;display:block;font-variant-numeric:tabular-nums}.signal-grid span{font-size:.67rem;color:var(--mute);display:block}.route-text{padding-top:7px;overflow-wrap:anywhere}.benchmark{margin:13px 0 25px;overflow:hidden}.bench-scroll{overflow-x:auto}.benchmark table{border-collapse:collapse;width:100%;font-size:.79rem;font-variant-numeric:tabular-nums;text-align:right;min-width:610px}.benchmark td,.benchmark th{padding:9px 12px;border-bottom:1px solid #e2e6da}.benchmark td:first-child,.benchmark th:first-child{text-align:left}.benchmark tbody tr:last-child td{border-bottom:none}.benchmark td[data-active=true]{background:var(--signal-light);font-weight:700}.benchmark .note{color:var(--mute);font-size:.73rem;padding:0 12px 10px}.footer{color:var(--mute);font-size:.75rem;margin-bottom:19px}
+@media(max-width:800px){.hero{display:block}.hero p{margin-top:12px;max-width:32rem}.lab{grid-template-columns:minmax(0,1fr)}.inspection .detail{padding:12px}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:430px){.wrap{width:calc(100% - 24px)}.hero{padding-top:29px}.section-heading small{font-size:9px}.topbar small{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><div class="brand"><span class="brand-mark" aria-hidden="true">↗</span>RelayGraph</div><small>Ferry closure lab</small></div></header>
+<main class="wrap">
+  <section class="hero"><h1>Where does the<br>route break?</h1><p>Close the crossing and compare a learned reachability map with the exact breadth-first search route. Change the propagation depth to see how far the destination signal travels.</p></section>
+  <section class="panel controls" aria-label="Map and model controls">
+    <label>Network<select id="regime"></select></label>
+    <label>Model<select id="method"></select></label>
+    <label>Inspect stop<select id="stop"></select></label>
+    <button id="crossing" type="button" aria-pressed="false">Close crossing</button>
+  </section>
+  <section class="lab" aria-label="Network and route inspection">
+    <article class="canvas-panel panel"><div class="section-heading"><h2>Ferry map</h2><small id="network-label"></small></div>
+      <canvas id="ferry-map" width="860" height="445" role="img" aria-label="Ferry stops, route predictions, and the exact selected route"></canvas>
+      <div class="legend"><span><i class="predicted"></i>Predicted reachable</span><span><i class="below"></i>Predicted cut off</span><span><i class="wrong"></i>Prediction error</span><span><i class="oracle"></i>Exact selected route</span></div>
+    </article>
+    <aside class="inspection panel"><div class="section-heading"><h2>Route inspection</h2></div><div class="detail" aria-live="polite">
+      <h3 id="active-stop"></h3><p id="bridge-info"></p>
+      <div class="signal-grid"><div><span>Model probability</span><strong id="active-prob"></strong></div><div><span>Exact route</span><strong id="active-hops"></strong></div></div>
+      <p id="active-route" class="route-text"></p>
+    </div></aside>
+  </section>
+  <section class="benchmark panel" aria-label="Benchmark scores"><div class="section-heading"><h2>Held-out benchmark</h2><small id="benchmark-label"></small></div>
+    <div class="bench-scroll"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Balanced accuracy</th><th scope="col">Recall 1–2 hops</th><th scope="col">Recall 3–8 hops</th><th scope="col">Recall 9+ hops</th><th scope="col">Closure fidelity</th></tr></thead>
+      <tbody id="metrics"></tbody></table></div>
+    <p class="note">Closure fidelity checks both predictions for stops disconnected by the crossing. A correct pair is reachable when open and cut off when closed.</p>
+  </section>
+  <footer class="footer" id="run-info"></footer>
+</main>
+<script type="application/json" id="report-data">__REPORT_JSON__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("report-data").textContent);
+const el = (id) => document.getElementById(id);
+const canvas = el("ferry-map");
+const controls = {regime: el("regime"), method: el("method"), stop: el("stop"), crossing: el("crossing")};
+const palette = {water: "#e4eeeb", edge: "#8aa8a1", route: "#a6472c", yes: "#288b78", no: "#8fa9a4", ink: "#172c32", white: "#fbfff6"};
+let isClosed = false;
+let drawPositions = [];
+const stopLabel = (node, graph) => node === graph.goal ? "Destination" : `Stop ${String(node + 1).padStart(2, "0")}`;
+const percent = (value) => `${(value * 100).toFixed(1)}%`;
+const ratio = (value) => value.total ? `${value.correct}/${value.total}` : "—";
+const graphForView = () => data.examples[controls.regime.value][Number(isClosed)];
+const setOptions = (element, entries) => element.replaceChildren(...entries.map(([key, name]) => new Option(name, key)));
+
+function exactPath(graph, selected) {
+  if (graph.distances[selected] < 0) return [];
+  const path = [selected];
+  while (path.at(-1) !== graph.goal) path.push(graph.toward_goal[path.at(-1)]);
+  return path;
+}
+
+function showMap(graph, selected, path) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = palette.water;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#cfdfda";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  drawPositions = graph.coordinates.map(([x, y]) => [x * w, y * h + h * 0.05]);
+  const segment = (a, b, color, width) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(...drawPositions[a]);
+    ctx.lineTo(...drawPositions[b]);
+    ctx.stroke();
+  };
+  for (const [a, b] of graph.edges) segment(a, b, palette.edge, 1.5);
+  ctx.setLineDash([5, 4]);
+  segment(...graph.bridge, isClosed ? palette.route : palette.ink, 2);
+  ctx.setLineDash([]);
+  for (let i = 1; i < path.length; i++) segment(path[i - 1], path[i], palette.route, 2.5);
+  const scores = graph.probability[controls.method.value];
+  const scaleRadius = w > 620 ? 7 : 5;
+  drawPositions.forEach(([x, y], i) => {
+    const isGoal = i === graph.goal;
+    const pred = scores[i] > 0.5;
+    const match = pred === (graph.distances[i] >= 0);
+    ctx.beginPath();
+    ctx.arc(x, y, i === selected || isGoal ? scaleRadius + 3 : scaleRadius, 0, 2 * Math.PI);
+    ctx.fillStyle = isGoal ? palette.ink : pred ? palette.yes : palette.no;
+    ctx.fill();
+    ctx.lineWidth = i === selected || !match ? 2.3 : 1;
+    ctx.strokeStyle = i === selected ? palette.ink : match || isGoal ? palette.white : palette.route;
+    ctx.stroke();
+    if (isGoal || i === selected) {
+      ctx.fillStyle = palette.ink;
+      ctx.textAlign = isGoal ? "right" : "left";
+      ctx.font = "600 11px system-ui";
+      ctx.fillText(stopLabel(i, graph), isGoal ? Math.min(x, w - 9) : Math.min(x, w - 54), y - scaleRadius - 8);
+    }
+  });
+}
+
+function refreshStops() {
+  const graph = graphForView();
+  setOptions(controls.stop, graph.coordinates.map((_, index) => [index, stopLabel(index, graph)]));
+  controls.stop.value = graph.probe;
+}
+
+function update() {
+  const graph = graphForView();
+  const selected = Number(controls.stop.value);
+  const method = controls.method.value;
+  const regime = data.regimes[controls.regime.value];
+  const path = exactPath(graph, selected);
+  const label = stopLabel(selected, graph);
+  const probability = graph.probability[method][selected];
+  controls.crossing.textContent = isClosed ? "Open crossing" : "Close crossing";
+  controls.crossing.setAttribute("aria-pressed", isClosed);
+  el("network-label").textContent = `${graph.coordinates.length} stops · ${isClosed ? "crossing closed" : "crossing open"}`;
+  el("active-stop").textContent = label;
+  el("bridge-info").textContent = isClosed ? "One crossing removed from the input graph." : "The crossing joins the two ferry networks.";
+  el("active-prob").textContent = percent(probability);
+  const hops = graph.distances[selected];
+  el("active-hops").textContent = hops < 0 ? "Cut off" : `${hops} ${hops === 1 ? "hop" : "hops"}`;
+  el("active-route").textContent = path.length ? path.map((item) => stopLabel(item, graph)).join(" → ") : "No route to the destination.";
+  el("benchmark-label").textContent = `${regime.graphs} maps · ${regime.minimum_nodes}–${regime.maximum_nodes} stops`;
+  const rows = Object.entries(regime.methods).map(([key, record]) => {
+    const row = document.createElement("tr");
+    for (const text of [data.method_names[key], percent(record.balanced_accuracy), ratio(record.hop_1_2), ratio(record.hop_3_8), ratio(record.hop_9_plus), ratio(record.closure_fidelity)]) {
+      const cell = row.insertCell();
+      cell.textContent = text;
+      cell.dataset.active = key === method;
+    }
+    return row;
+  });
+  el("metrics").replaceChildren(...rows);
+  showMap(graph, selected, path);
+}
+
+setOptions(controls.regime, Object.entries(data.regimes).map(([id, record]) => [id, record.label]));
+setOptions(controls.method, Object.entries(data.method_names));
+controls.regime.value = "long";
+controls.method.value = "trace8";
+refreshStops();
+controls.regime.addEventListener("change", () => { refreshStops(); update(); });
+controls.method.addEventListener("change", update);
+controls.stop.addEventListener("change", update);
+controls.crossing.addEventListener("click", () => { isClosed = !isClosed; update(); });
+canvas.addEventListener("click", (event) => {
+  const box = canvas.getBoundingClientRect();
+  let nearest = -1, radius = 20;
+  drawPositions.forEach(([x, y], i) => {
+    const distance = Math.hypot(event.clientX - box.left - x, event.clientY - box.top - y);
+    if (distance < radius) { radius = distance; nearest = i; }
+  });
+  if (nearest >= 0) { controls.stop.value = nearest; update(); }
+});
+new ResizeObserver(() => showMap(graphForView(), Number(controls.stop.value), exactPath(graphForView(), Number(controls.stop.value)))).observe(canvas.parentElement);
+el("run-info").textContent = `Seed ${data.seed} · ${data.updates} optimizer updates per model · synthetic graphs`;
+update();
+</script>
+</body>
+</html>
