@@ -33,6 +33,8 @@ Training uses 400 maps with 10–14 stops. The first holdout has 160 maps drawn 
 
 The report includes recall by oracle distance and Brier score in JSON. Thresholds are fixed at 0.5. The 2-step and 16-step interventions on the trace model reuse the 8-step training checkpoint. A node can receive graph information from at most `t` hops away after `t` message-passing steps. Extra steps extend that structural limit. Their measured value depends on what the recurrence learned.
 
+In the report's **Trace depth sweep**, all 16 rows reuse the trace model's weights and the selected holdout. The two recall columns split reachable stops at the current step's BFS distance, so their denominators change by depth. False positives count predictions on disconnected stops, and closure fidelity checks paired predictions for stops disconnected by the crossing. These last two denominators stay fixed, which makes the trade-off across depth visible.
+
 ## Results from the included run
 
 | Method | Standard balanced accuracy | Long balanced accuracy | Long recall at 9+ hops | Long closure fidelity |
@@ -43,7 +45,7 @@ The report includes recall by oracle distance and Brier score in JSON. Threshold
 | Trace-trained GNN, 8 steps | 99.0% | 74.9% | 0/1,528 | 7/1,039 |
 | Trace-trained GNN, 16 steps | 100.0% | 91.0% | 979/1,528 | 490/1,039 |
 
-On this seed, the trace-trained model benefits from a longer unroll without a weight update. Its remaining misses concentrate at longer distances. The clean standard result comes from a toy generator with unweighted, undirected edges. The shift varies both graph size and shortcut density. The results therefore describe this controlled experiment, with no evidence about other graph distributions or a causal diagnosis of over-squashing. The BFS oracle remains exact on these maps.
+On the long holdout at depth 16, the trace model recalled 2,492 of 2,516 stops within its 16-hop horizon. Its 549 reachable misses include 525 beyond that horizon and 24 within it. There were no disconnected false positives at depth 16. The standard result comes from a toy generator with unweighted, undirected edges, and the holdout shift varies both graph size and shortcut density. The BFS oracle remains exact on these maps.
 
 ## Research
 

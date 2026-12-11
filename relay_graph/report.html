@@ -38,6 +38,12 @@
       <tbody id="metrics"></tbody></table></div>
     <p class="note">Closure fidelity checks both predictions for stops disconnected by the crossing. A correct pair is reachable when open and cut off when closed.</p>
   </section>
+  <details class="benchmark panel"><summary class="section-heading" style="display:list-item;cursor:pointer;font-weight:700">Trace depth sweep</summary>
+    <div class="bench-scroll"><table>
+      <thead><tr><th scope="col">Steps</th><th scope="col">Recall within horizon</th><th scope="col">Recall beyond horizon</th><th scope="col">Disconnected false positives</th><th scope="col">Closure fidelity</th></tr></thead>
+      <tbody id="depth-profile"></tbody></table></div>
+    <p class="note">Each row reads the same trained recurrence after a different number of steps. The reachable-node cohorts change with depth. Disconnected nodes and closure pairs stay fixed.</p>
+  </details>
   <footer class="footer" id="run-info"></footer>
 </main>
 <script type="application/json" id="report-data">__REPORT_JSON__</script>
@@ -148,6 +154,15 @@ function update() {
     return row;
   });
   el("metrics").replaceChildren(...rows);
+  const profile = regime.trace_depth_profile.map((record) => {
+    const row = document.createElement("tr");
+    for (const value of [record.depth, record.within_horizon_recall, record.beyond_horizon_recall,
+                         record.disconnected_false_positives, record.closure_fidelity]) {
+      row.insertCell().textContent = typeof value === "number" ? value : ratio(value);
+    }
+    return row;
+  });
+  el("depth-profile").replaceChildren(...profile);
   showMap(graph, selected, path);
 }
 

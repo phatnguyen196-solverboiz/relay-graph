@@ -88,14 +88,14 @@ def probabilities(snapshot, batch):
     for name, model in (("node", node), ("end", end), ("trace", trace)):
         model.load_state_dict(snapshot["weights"][name])
         model.eval()
-    trace_logits = trace(batch.source, batch.adjacency, 16)
+    trace_probabilities = trace(batch.source, batch.adjacency, 16).sigmoid()
     return {
         "node": node(batch.source).sigmoid(),
         "end8": end(batch.source, batch.adjacency, 8)[-1].sigmoid(),
-        "trace2": trace_logits[1].sigmoid(),
-        "trace8": trace_logits[7].sigmoid(),
-        "trace16": trace_logits[15].sigmoid(),
-    }
+        "trace2": trace_probabilities[1],
+        "trace8": trace_probabilities[7],
+        "trace16": trace_probabilities[15],
+    }, trace_probabilities
 
 
 def count_rate(prediction, selection):
@@ -126,8 +126,27 @@ def score(prob, batch):
     }
 
 
+def depth_profile(trace_probabilities, batch):
+    real = batch.mask & (batch.source.squeeze(-1) == 0)
+    distance = batch.distances
+    reachable = real & (distance > 0)
+    disconnected = real & (distance < 0)
+    closure = reachable[::2] & disconnected[1::2]
+    rows = []
+    for depth, probability in enumerate(trace_probabilities, 1):
+        predicted = probability > 0.5
+        rows.append({
+            "depth": depth,
+            "within_horizon_recall": count_rate(predicted, reachable & (distance <= depth)),
+            "beyond_horizon_recall": count_rate(predicted, reachable & (distance > depth)),
+            "disconnected_false_positives": count_rate(predicted, disconnected),
+            "closure_fidelity": count_rate(predicted[::2] & ~predicted[1::2], closure),
+        })
+    return rows
+
+
 def board_example(snapshot, pair):
-    outputs = probabilities(snapshot, pack(pair))
+    outputs, _ = probabilities(snapshot, pack(pair))
     records = []
     for index, ferry_map in enumerate(pair):
         record = asdict(ferry_map)
@@ -148,12 +167,14 @@ def evaluate(snapshot, threads):
     for key, (label, offset, sizes, chain_only) in REGIMES.items():
         pairs = generate_pairs(snapshot["seed"] + offset, 80, sizes, chain=chain_only)
         batch = pack(list(chain.from_iterable(pairs)))
+        predictions, trace = probabilities(snapshot, batch)
         scores[key] = {
             "label": label,
             "graphs": len(pairs) * 2,
             "minimum_nodes": sizes[0],
             "maximum_nodes": sizes[1],
-            "methods": {name: score(prob, batch) for name, prob in probabilities(snapshot, batch).items()},
+            "methods": {name: score(prob, batch) for name, prob in predictions.items()},
+            "trace_depth_profile": depth_profile(trace, batch),
         }
         examples[key] = board_example(snapshot, pairs[0])
     return {

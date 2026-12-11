@@ -4,7 +4,7 @@ import unittest
 
 import torch
 
-from relay_graph.experiment import score
+from relay_graph.experiment import depth_profile, score
 from relay_graph.graphs import bfs, make_pair
 from relay_graph.model import RelayGNN, pack
 
@@ -68,6 +68,18 @@ class FerryTests(unittest.TestCase):
         self.assertEqual(right["correct"], right["total"])
         self.assertEqual(broken["correct"], 0)
         self.assertEqual(broken["total"], right["total"])
+
+    def test_depth_profile_separates_reachable_cohorts_and_false_positives(self):
+        batch = pack([self.opened, self.closed])
+        perfect = (batch.distances >= 0).float()
+        shallow, deeper = depth_profile(torch.stack([torch.ones_like(perfect), perfect]), batch)
+        self.assertEqual(shallow["within_horizon_recall"]["total"],
+                         int((batch.mask & (batch.distances == 1)).sum()))
+        self.assertGreater(deeper["within_horizon_recall"]["total"], shallow["within_horizon_recall"]["total"])
+        self.assertEqual(shallow["disconnected_false_positives"]["correct"],
+                         deeper["disconnected_false_positives"]["total"])
+        self.assertEqual(deeper["disconnected_false_positives"]["correct"], 0)
+        self.assertEqual(deeper["closure_fidelity"], score(perfect, batch)["closure_fidelity"])
 
 
 if __name__ == "__main__":

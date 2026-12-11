@@ -289,7 +289,313 @@
             "total": 468
           }
         }
-      }
+      },
+      "trace_depth_profile": [
+        {
+          "depth": 1,
+          "within_horizon_recall": {
+            "correct": 240,
+            "total": 240
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1070
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 468
+          }
+        },
+        {
+          "depth": 2,
+          "within_horizon_recall": {
+            "correct": 570,
+            "total": 570
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 740
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 468
+          }
+        },
+        {
+          "depth": 3,
+          "within_horizon_recall": {
+            "correct": 799,
+            "total": 799
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 511
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 29,
+            "total": 468
+          }
+        },
+        {
+          "depth": 4,
+          "within_horizon_recall": {
+            "correct": 935,
+            "total": 935
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 375
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 107,
+            "total": 468
+          }
+        },
+        {
+          "depth": 5,
+          "within_horizon_recall": {
+            "correct": 1073,
+            "total": 1073
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 237
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 233,
+            "total": 468
+          }
+        },
+        {
+          "depth": 6,
+          "within_horizon_recall": {
+            "correct": 1187,
+            "total": 1187
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 123
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 345,
+            "total": 468
+          }
+        },
+        {
+          "depth": 7,
+          "within_horizon_recall": {
+            "correct": 1250,
+            "total": 1250
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 60
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 408,
+            "total": 468
+          }
+        },
+        {
+          "depth": 8,
+          "within_horizon_recall": {
+            "correct": 1283,
+            "total": 1283
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 27
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 441,
+            "total": 468
+          }
+        },
+        {
+          "depth": 9,
+          "within_horizon_recall": {
+            "correct": 1302,
+            "total": 1302
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 8
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 460,
+            "total": 468
+          }
+        },
+        {
+          "depth": 10,
+          "within_horizon_recall": {
+            "correct": 1307,
+            "total": 1307
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 3
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 465,
+            "total": 468
+          }
+        },
+        {
+          "depth": 11,
+          "within_horizon_recall": {
+            "correct": 1308,
+            "total": 1308
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 466,
+            "total": 468
+          }
+        },
+        {
+          "depth": 12,
+          "within_horizon_recall": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 0
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        },
+        {
+          "depth": 13,
+          "within_horizon_recall": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 0
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        },
+        {
+          "depth": 14,
+          "within_horizon_recall": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 0
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        },
+        {
+          "depth": 15,
+          "within_horizon_recall": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 0
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        },
+        {
+          "depth": 16,
+          "within_horizon_recall": {
+            "correct": 1310,
+            "total": 1310
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 0
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 468
+          },
+          "closure_fidelity": {
+            "correct": 468,
+            "total": 468
+          }
+        }
+      ]
     },
     "long": {
       "label": "Long bottlenecks",
@@ -437,7 +743,313 @@
             "total": 1039
           }
         }
-      }
+      },
+      "trace_depth_profile": [
+        {
+          "depth": 1,
+          "within_horizon_recall": {
+            "correct": 176,
+            "total": 176
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2865
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 2,
+          "within_horizon_recall": {
+            "correct": 370,
+            "total": 370
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2671
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 3,
+          "within_horizon_recall": {
+            "correct": 578,
+            "total": 578
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2463
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 4,
+          "within_horizon_recall": {
+            "correct": 774,
+            "total": 774
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2267
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 5,
+          "within_horizon_recall": {
+            "correct": 950,
+            "total": 950
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 2091
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 6,
+          "within_horizon_recall": {
+            "correct": 1136,
+            "total": 1136
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1905
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 7,
+          "within_horizon_recall": {
+            "correct": 1330,
+            "total": 1330
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1711
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 0,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 8,
+          "within_horizon_recall": {
+            "correct": 1513,
+            "total": 1513
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1528
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 7,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 9,
+          "within_horizon_recall": {
+            "correct": 1679,
+            "total": 1680
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1361
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 20,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 10,
+          "within_horizon_recall": {
+            "correct": 1830,
+            "total": 1833
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1208
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 46,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 11,
+          "within_horizon_recall": {
+            "correct": 1965,
+            "total": 1967
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 1074
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 86,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 12,
+          "within_horizon_recall": {
+            "correct": 2088,
+            "total": 2092
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 949
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 142,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 13,
+          "within_horizon_recall": {
+            "correct": 2199,
+            "total": 2207
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 834
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 221,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 14,
+          "within_horizon_recall": {
+            "correct": 2299,
+            "total": 2312
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 729
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 303,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 15,
+          "within_horizon_recall": {
+            "correct": 2395,
+            "total": 2413
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 628
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 393,
+            "total": 1039
+          }
+        },
+        {
+          "depth": 16,
+          "within_horizon_recall": {
+            "correct": 2492,
+            "total": 2516
+          },
+          "beyond_horizon_recall": {
+            "correct": 0,
+            "total": 525
+          },
+          "disconnected_false_positives": {
+            "correct": 0,
+            "total": 1039
+          },
+          "closure_fidelity": {
+            "correct": 490,
+            "total": 1039
+          }
+        }
+      ]
     }
   },
   "examples": {
